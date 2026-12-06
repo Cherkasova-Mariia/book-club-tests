@@ -1,5 +1,3 @@
 package models.records;
 
-public record RegistrationBodyRecordsModel(String username, String password) {
-
-}
+public record RegistrationBodyRecordsModel(String username, String password) {}

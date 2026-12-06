@@ -8,6 +8,7 @@ import models.records.ExistingUser400ResponseRecordsModel;
 import models.records.RegistrationBodyRecordsModel;
 import models.records.RegistrationResponseRecordsModel;
 import net.datafaker.Faker;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
@@ -17,10 +18,16 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class RegistrationTests {
 
-    Faker faker = new Faker();
+    String username;
+    String password;
 
-    String username = faker.name().lastName() + System.currentTimeMillis();
-    String password = faker.name().lastName();
+    @BeforeEach
+    public void prepareTestData(){
+        Faker faker = new Faker();
+
+        username = faker.name().firstName() + System.currentTimeMillis();
+        password = faker.name().firstName();
+    }
 
     @Test
     public void successfulRegistrationPojoTest() {
