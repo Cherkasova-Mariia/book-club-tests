@@ -9,6 +9,7 @@ import static io.restassured.filter.log.LogDetail.ALL;
 import static io.restassured.http.ContentType.JSON;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.notNullValue;
+import static org.hamcrest.Matchers.equalTo;
 
 public class LoginSpec {
     public static RequestSpecification loginRequestSpec = with()
@@ -30,5 +31,18 @@ public class LoginSpec {
             .expectBody(matchesJsonSchemaInClasspath("schemas/login/wrong_credentials_login_response_schema.json"))
             .expectBody("detail", notNullValue())
             .build();
+
+    public static ResponseSpecification blankPasswordResponseSpec = new ResponseSpecBuilder()
+            .log(ALL)
+            .expectStatusCode(400)
+            .expectBody("password[0]", equalTo("This field may not be blank."))
+            .build();
+
+    public static ResponseSpecification blankUsernameResponseSpec = new ResponseSpecBuilder()
+            .log(ALL)
+            .expectStatusCode(400)
+            .expectBody("username[0]", equalTo("This field may not be blank."))
+            .build();
 }
+
 
