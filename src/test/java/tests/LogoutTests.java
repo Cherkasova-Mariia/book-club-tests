@@ -7,6 +7,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import specs.logout.LogoutSpec;
 
+import static io.qameta.allure.Allure.step;
 import static io.restassured.RestAssured.given;
 import static specs.login.LoginSpec.loginRequestSpec;
 import static specs.login.LoginSpec.successfulLoginResponseSpec;
@@ -19,15 +20,17 @@ public class LogoutTests extends TestBase {
     public void successfulLogoutTest() {
         LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
 
-        String refreshToken = given(loginRequestSpec)
-                .body(loginData)
-                .when()
-                .post("/auth/token/")
-                .then()
-                .spec(successfulLoginResponseSpec)
-                .extract().path("refresh");
+        String refreshToken = step("Авторизация и получение токена", () ->
+            given(loginRequestSpec)
+                    .body(loginData)
+                    .when()
+                    .post("/auth/token/")
+                    .then()
+                    .spec(successfulLoginResponseSpec)
+                    .extract().path("refresh"));
 
-        LogoutBodyModel logoutData = new LogoutBodyModel(refreshToken);
+        step("Отправка запроса logout с refresh-токеном и проверка ответа (200)", () -> {
+            LogoutBodyModel logoutData = new LogoutBodyModel(refreshToken);
 
         given(LogoutSpec.logoutRequestSpec)
                 .body(logoutData)
@@ -35,6 +38,7 @@ public class LogoutTests extends TestBase {
                 .post("/auth/logout/")
                 .then()
                 .spec(LogoutSpec.successfulLogoutResponseSpec);
+        });
     }
 
     @Test
