@@ -20,51 +20,56 @@ public class LogoutTests extends TestBase {
     public void successfulLogoutTest() {
         LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
 
-        String refreshToken = step("Авторизация и получение токена", () ->
-            given(loginRequestSpec)
-                    .body(loginData)
-                    .when()
-                    .post("/auth/token/")
-                    .then()
-                    .spec(successfulLoginResponseSpec)
-                    .extract().path("refresh"));
+        String refreshToken = step("Авторизация и получение refresh-токена", () ->
+                given(loginRequestSpec)
+                        .body(loginData)
+                        .when()
+                        .post("/auth/token/")
+                        .then()
+                        .spec(successfulLoginResponseSpec)
+                        .extract().path("refresh")
+        );
 
         step("Отправка запроса logout с refresh-токеном и проверка ответа (200)", () -> {
             LogoutBodyModel logoutData = new LogoutBodyModel(refreshToken);
 
-        given(LogoutSpec.logoutRequestSpec)
-                .body(logoutData)
-                .when()
-                .post("/auth/logout/")
-                .then()
-                .spec(LogoutSpec.successfulLogoutResponseSpec);
+            given(LogoutSpec.logoutRequestSpec)
+                    .body(logoutData)
+                    .when()
+                    .post("/auth/logout/")
+                    .then()
+                    .spec(LogoutSpec.successfulLogoutResponseSpec);
         });
     }
 
     @Test
     @DisplayName("Выход с невалидным токеном")
     public void invalidTokenLogoutTest() {
-        LogoutBodyModel logoutData = new LogoutBodyModel(TestData.BROKEN_REFRESH_TOKEN);
+        step("Попытка логаута со сломанным токеном (ожидаем ошибку 401)", () -> {
+            LogoutBodyModel logoutData = new LogoutBodyModel(TestData.BROKEN_REFRESH_TOKEN);
 
-        given(LogoutSpec.logoutRequestSpec)
-                .body(logoutData)
-                .when()
-                .post("/auth/logout/")
-                .then()
-                .spec(LogoutSpec.invalidTokenLogoutResponseSpec);
+            given(LogoutSpec.logoutRequestSpec)
+                    .body(logoutData)
+                    .when()
+                    .post("/auth/logout/")
+                    .then()
+                    .spec(LogoutSpec.invalidTokenLogoutResponseSpec);
+        });
     }
 
     @Test
     @DisplayName("Выход с пустым токеном")
     public void blankTokenLogoutTest() {
-        LogoutBodyModel logoutData = new LogoutBodyModel("");
+        step("Попытка логаута с пустым токеном (ожидаем ошибку 400)", () -> {
+            LogoutBodyModel logoutData = new LogoutBodyModel("");
 
-        given(LogoutSpec.logoutRequestSpec)
-                .body(logoutData)
-                .when()
-                .post("/auth/logout/")
-                .then()
-                .spec(LogoutSpec.blankTokenLogoutResponseSpec);
+            given(LogoutSpec.logoutRequestSpec)
+                    .body(logoutData)
+                    .when()
+                    .post("/auth/logout/")
+                    .then()
+                    .spec(LogoutSpec.blankTokenLogoutResponseSpec);
+        });
     }
 
     @Test
@@ -72,21 +77,25 @@ public class LogoutTests extends TestBase {
     public void wrongTokenTypeLogoutTest() {
         LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
 
-        String accessToken = given(loginRequestSpec)
-                .body(loginData)
-                .when()
-                .post("/auth/token/")
-                .then()
-                .spec(successfulLoginResponseSpec)
-                .extract().path("access");
+        String accessToken = step("Авторизация и получение access-токена", () ->
+                given(loginRequestSpec)
+                        .body(loginData)
+                        .when()
+                        .post("/auth/token/")
+                        .then()
+                        .spec(successfulLoginResponseSpec)
+                        .extract().path("access")
+        );
 
-        LogoutBodyModel logoutData = new LogoutBodyModel(accessToken);
+        step("Попытка логаута с access-токеном (ожидаем ошибку типа токена)", () -> {
+            LogoutBodyModel logoutData = new LogoutBodyModel(accessToken);
 
-        given(LogoutSpec.logoutRequestSpec)
-                .body(logoutData)
-                .when()
-                .post("/auth/logout/")
-                .then()
-                .spec(LogoutSpec.wrongTokenTypeLogoutResponseSpec);
+            given(LogoutSpec.logoutRequestSpec)
+                    .body(logoutData)
+                    .when()
+                    .post("/auth/logout/")
+                    .then()
+                    .spec(LogoutSpec.wrongTokenTypeLogoutResponseSpec);
+        });
     }
 }
