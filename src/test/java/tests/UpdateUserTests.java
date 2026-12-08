@@ -1,9 +1,11 @@
 package tests;
 
+import data.TestData;
 import models.login.LoginBodyModel;
 import models.update.UpdateUserBodyModel;
 import models.update.UpdateUserResponseModel;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import specs.BaseSpec;
 import specs.update.UpdateUserSpec;
@@ -16,15 +18,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static specs.login.LoginSpec.loginRequestSpec;
 import static specs.login.LoginSpec.successfulLoginResponseSpec;
 
+@DisplayName("Тесты обновления профиля пользователя")
 public class UpdateUserTests extends TestBase {
 
-    String username = "MariiaCh";
-    String password = "qwerty123";
     String accessToken;
 
     @BeforeEach
     public void getToken() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
+        LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
         accessToken = given(loginRequestSpec)
                 .body(loginData)
                 .when()
@@ -35,9 +36,13 @@ public class UpdateUserTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Успешное полное обновление профиля (PUT)")
     public void successfulPutUpdateTest() {
         UpdateUserBodyModel updateData = new UpdateUserBodyModel(
-                username, "Maria", "Cherkasova", "maria.ch@example.com"
+                TestData.VALID_USERNAME,
+                TestData.NEW_FIRST_NAME,
+                TestData.NEW_LAST_NAME,
+                TestData.NEW_EMAIL
         );
 
         UpdateUserResponseModel response = given(UpdateUserSpec.updateUserRequestSpec)
@@ -49,16 +54,17 @@ public class UpdateUserTests extends TestBase {
                 .spec(UpdateUserSpec.successfulUpdateUserResponseSpec)
                 .extract().as(UpdateUserResponseModel.class);
 
-        assertThat(response.firstName()).isEqualTo("Maria");
-        assertThat(response.lastName()).isEqualTo("Cherkasova");
-        assertThat(response.email()).isEqualTo("maria.ch@example.com");
+        assertThat(response.firstName()).isEqualTo(TestData.NEW_FIRST_NAME);
+        assertThat(response.lastName()).isEqualTo(TestData.NEW_LAST_NAME);
+        assertThat(response.email()).isEqualTo(TestData.NEW_EMAIL);
     }
 
     @Test
+    @DisplayName("Успешное частичное обновление профиля (PATCH)")
     public void successfulPatchUpdateTest() {
         Map<String, Object> updateData = new HashMap<>();
-        updateData.put("firstName", "Maria");
-        updateData.put("email", "maria.patch@example.com");
+        updateData.put("firstName", TestData.NEW_FIRST_NAME);
+        updateData.put("email", TestData.PATCH_EMAIL);
 
         UpdateUserResponseModel response = given(UpdateUserSpec.updateUserRequestSpec)
                 .header("Authorization", "Bearer " + accessToken)
@@ -69,29 +75,30 @@ public class UpdateUserTests extends TestBase {
                 .spec(UpdateUserSpec.successfulUpdateUserResponseSpec)
                 .extract().as(UpdateUserResponseModel.class);
 
-        assertThat(response.firstName()).isEqualTo("Maria");
-        assertThat(response.email()).isEqualTo("maria.patch@example.com");
+        assertThat(response.firstName()).isEqualTo(TestData.NEW_FIRST_NAME);
+        assertThat(response.email()).isEqualTo(TestData.PATCH_EMAIL);
     }
 
     @Test
+    @DisplayName("Обновление профиля без авторизации")
     public void unauthorizedUpdateUserTest() {
         UpdateUserBodyModel updateData = new UpdateUserBodyModel(
-                username, "Maria", "Cherkasova", "maria@example.com"
+                TestData.VALID_USERNAME, TestData.NEW_FIRST_NAME, TestData.NEW_LAST_NAME, TestData.NEW_EMAIL
         );
 
         given(UpdateUserSpec.updateUserRequestSpec)
-                // Токен НЕ передаем
                 .body(updateData)
                 .when()
                 .put("/users/me/")
                 .then()
-                .spec(BaseSpec.unauthorizedResponseSpec); // <-- Используем базовую проверку 401
+                .spec(BaseSpec.unauthorizedResponseSpec);
     }
 
     @Test
+    @DisplayName("Обновление профиля с невалидным email")
     public void invalidEmailPatchUpdateTest() {
         Map<String, Object> updateData = new HashMap<>();
-        updateData.put("email", "invalid-email-format");
+        updateData.put("email", TestData.INVALID_EMAIL);
 
         given(UpdateUserSpec.updateUserRequestSpec)
                 .header("Authorization", "Bearer " + accessToken)

@@ -1,7 +1,9 @@
 package tests;
 
+import data.TestData;
 import models.login.LoginBodyModel;
 import models.logout.LogoutBodyModel;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import specs.logout.LogoutSpec;
 
@@ -9,14 +11,13 @@ import static io.restassured.RestAssured.given;
 import static specs.login.LoginSpec.loginRequestSpec;
 import static specs.login.LoginSpec.successfulLoginResponseSpec;
 
+@DisplayName("Тесты выхода из системы (Logout)")
 public class LogoutTests extends TestBase {
 
-    String username = "MariiaCh";
-    String password = "qwerty123";
-
     @Test
+    @DisplayName("Успешный выход из системы")
     public void successfulLogoutTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
+        LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
 
         String refreshToken = given(loginRequestSpec)
                 .body(loginData)
@@ -37,10 +38,9 @@ public class LogoutTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Выход с невалидным токеном")
     public void invalidTokenLogoutTest() {
-        String brokenToken = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0b2tlbl90eXBlIjoicmVmcmVzaCIsImV4cCI6MTc5ODczMTk4NSwiaWF0IjoxNzk2NjU4Mzg1LCJqdGkiOiI5ODA0Nzk4YzQzZmM0N2E0ODgyMGFjMjk3NjRkZjk5OCIsInVzZXJfaWQiOjEzODM0fQ.88FOm7r32Wyp49rxIoIZYKbEWKJ-nEgqXY4Gadlvkoq";
-
-        LogoutBodyModel logoutData = new LogoutBodyModel(brokenToken);
+        LogoutBodyModel logoutData = new LogoutBodyModel(TestData.BROKEN_REFRESH_TOKEN);
 
         given(LogoutSpec.logoutRequestSpec)
                 .body(logoutData)
@@ -50,11 +50,12 @@ public class LogoutTests extends TestBase {
                 .spec(LogoutSpec.invalidTokenLogoutResponseSpec);
     }
 
-        @Test
+    @Test
+    @DisplayName("Выход с пустым токеном")
     public void blankTokenLogoutTest() {
-               LogoutBodyModel logoutData = new LogoutBodyModel("");
+        LogoutBodyModel logoutData = new LogoutBodyModel("");
 
-                given(LogoutSpec.logoutRequestSpec)
+        given(LogoutSpec.logoutRequestSpec)
                 .body(logoutData)
                 .when()
                 .post("/auth/logout/")
@@ -63,8 +64,9 @@ public class LogoutTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Выход с токеном неверного типа (access вместо refresh)")
     public void wrongTokenTypeLogoutTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
+        LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
 
         String accessToken = given(loginRequestSpec)
                 .body(loginData)

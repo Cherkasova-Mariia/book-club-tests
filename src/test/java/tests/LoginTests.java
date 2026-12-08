@@ -1,23 +1,23 @@
 package tests;
 
+import data.TestData;
 import models.login.LoginBodyModel;
 import models.login.SuccessfulLoginResponseModel;
 import models.login.WrongCredentialsLoginResponseModel;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import static io.restassured.RestAssured.given;
 import static org.assertj.core.api.Assertions.assertThat;
 import static specs.login.LoginSpec.*;
 
+@DisplayName("Тесты авторизации")
 public class LoginTests extends TestBase {
 
-    String username = "MariiaCh";
-    String password = "qwerty123";
-    String wrongPassword = "qwerty1234";
-
     @Test
+    @DisplayName("Успешная авторизация")
     public void successfulLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, password);
+        LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.VALID_PASSWORD);
 
         SuccessfulLoginResponseModel loginResponse = given(loginRequestSpec)
                 .body(loginData)
@@ -27,18 +27,18 @@ public class LoginTests extends TestBase {
                 .spec(successfulLoginResponseSpec)
                 .extract().as(SuccessfulLoginResponseModel.class);
 
-        String expectedTokenPath = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9";
         String actualAccess = loginResponse.access();
         String actualRefresh = loginResponse.refresh();
 
-        assertThat(actualAccess).startsWith(expectedTokenPath);
-        assertThat(actualRefresh).startsWith(expectedTokenPath);
+        assertThat(actualAccess).startsWith(TestData.TOKEN_PREFIX);
+        assertThat(actualRefresh).startsWith(TestData.TOKEN_PREFIX);
         assertThat(actualAccess).isNotEqualTo(actualRefresh);
     }
 
     @Test
+    @DisplayName("Авторизация с неверным паролем")
     public void wrongCredentialsLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, wrongPassword);
+        LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, TestData.WRONG_PASSWORD);
 
         WrongCredentialsLoginResponseModel loginResponse = given(loginRequestSpec)
                 .body(loginData)
@@ -55,8 +55,9 @@ public class LoginTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Авторизация с пустым паролем")
     public void blankPasswordLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel(username, "");
+        LoginBodyModel loginData = new LoginBodyModel(TestData.VALID_USERNAME, "");
 
         given(loginRequestSpec)
                 .body(loginData)
@@ -67,8 +68,9 @@ public class LoginTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Авторизация с пустым логином")
     public void blankUsernameLoginTest() {
-        LoginBodyModel loginData = new LoginBodyModel("", password);
+        LoginBodyModel loginData = new LoginBodyModel("", TestData.VALID_PASSWORD);
 
         given(loginRequestSpec)
                 .body(loginData)

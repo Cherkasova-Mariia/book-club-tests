@@ -7,6 +7,7 @@ import models.registration.SuccessfulRegistrationResponseModel;
 import models.registration.model_examples.records.RegistrationBodyRecordsModel;
 import net.datafaker.Faker;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import specs.registration.RegistrationSpec;
 
@@ -15,19 +16,21 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.notNullValue;
 
+@DisplayName("Тесты регистрации пользователя")
 public class RegistrationTests extends TestBase {
 
     String username;
     String password;
+    Faker faker = new Faker();
 
     @BeforeEach
     public void prepareTestData() {
-        Faker faker = new Faker();
         username = faker.name().firstName() + System.currentTimeMillis();
         password = faker.name().firstName();
     }
 
     @Test
+    @DisplayName("Успешная регистрация нового пользователя")
     public void successfulRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
@@ -55,6 +58,7 @@ public class RegistrationTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Регистрация уже существующего пользователя")
     public void existingUserWrongRegistrationTest() {
         RegistrationBodyModel registrationData = new RegistrationBodyModel(username, password);
 
@@ -81,6 +85,7 @@ public class RegistrationTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Регистрация с неподдерживаемым Content-Type")
     public void unsupportedMediaTypeTest() {
         LoginBodyModel loginData = new LoginBodyModel(username, password);
 
@@ -94,6 +99,7 @@ public class RegistrationTests extends TestBase {
     }
 
     @Test
+    @DisplayName("Запрос регистрации без слэша на конце (301)")
     public void movedPermanentlyTest() {
         RegistrationBodyRecordsModel data = new RegistrationBodyRecordsModel(username, password);
 
