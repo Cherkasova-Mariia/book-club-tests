@@ -7,13 +7,11 @@ import io.restassured.specification.ResponseSpecification;
 import static io.restassured.RestAssured.with;
 import static io.restassured.http.ContentType.JSON;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static specs.BaseSpec.baseRequestSpec;
 
 public class RegistrationSpec {
 
-    public static RequestSpecification registrationRequestSpec = with()
-            .log().all()
-            .contentType(JSON)
-            .basePath("/api/v1");
+    public static RequestSpecification registrationRequestSpec = baseRequestSpec;
 
     public static ResponseSpecification successfulRegistrationResponseSpec = new ResponseSpecBuilder()
             .expectStatusCode(201)
@@ -25,6 +23,7 @@ public class RegistrationSpec {
             .expectBody(matchesJsonSchemaInClasspath("schemas/registration/existing_user_registration_response_schema.json"))
             .build();
 
+
     public static RequestSpecification unsupportedMediaTypeRequestSpec = with()
             .log().all()
             .contentType("text/plain")
@@ -33,6 +32,7 @@ public class RegistrationSpec {
     public static ResponseSpecification unsupportedMediaTypeResponseSpec = new ResponseSpecBuilder()
             .expectStatusCode(415)
             .build();
+
 
     public static RequestSpecification movedPermanentlyRequestSpec = with()
             .log().all()
